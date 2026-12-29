@@ -1,0 +1,19 @@
+// Test 2: If-Else and While loop
+// Expected: TAC with conditional branches (if_false), goto, labels,
+//           while loop unrolled into label/goto structure
+
+int count = 5;
+int result = 0;
+
+if (count > 3) {
+    result = count * 2;
+} else {
+    result = count + 1;
+}
+
+while (count > 0) {
+    count = count - 1;
+    result = result + count;
+}
+
+print(result);

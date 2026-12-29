@@ -1,0 +1,10 @@
+// Test 3: Semantic Error — undeclared variable usage
+// Expected: Semantic Error for 'b' (not declared),
+//           Warning for type mismatch (int = float)
+//           Compiler exits with error code 1
+
+int a = 5;
+a = a + b;       // ERROR: b is undeclared
+float f = 3.14;
+int c = f + 1;   // WARNING: float assigned to int
+print(c);

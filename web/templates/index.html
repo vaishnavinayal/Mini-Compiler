@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Compiler — Lex &amp; Yacc Edition</title>
+  <meta name="description" content="Interactive web-based mini compiler using Flex and Bison — visualise lexical analysis, parsing, semantic checks, and intermediate code generation phase by phase." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+<!-- ── Animated background particles ──────────────────── -->
+<div class="bg-particles" aria-hidden="true">
+  <span></span><span></span><span></span><span></span>
+  <span></span><span></span><span></span><span></span>
+</div>
+
+<!-- ── Top Navigation Bar ──────────────────────────────── -->
+<header class="topbar" role="banner">
+  <div class="topbar-inner">
+    <div class="logo-group">
+      <div class="logo-icon-wrap" aria-hidden="true">
+        <svg class="logo-gear" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 15a3 3 0 100-6 3 3 0 000 6z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <span class="logo-title">Mini Compiler</span>
+        <span class="logo-sub">Lex &amp; Yacc Edition</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="status-pill" id="global-status" aria-live="polite">
+        <span class="status-dot idle"></span>
+        <span class="status-text">Ready</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ── Main workspace ──────────────────────────────────── -->
+<main class="workspace" role="main">
+
+  <!-- ─── LEFT: Source Editor ─────────────────────────── -->
+  <section class="pane pane-editor" aria-label="Source code editor">
+
+    <div class="pane-header">
+      <div class="pane-title">
+        <span class="traffic-dot red"   aria-hidden="true"></span>
+        <span class="traffic-dot amber" aria-hidden="true"></span>
+        <span class="traffic-dot green" aria-hidden="true"></span>
+        <span class="pane-label">source.lang</span>
+      </div>
+      <div class="editor-toolbar" role="toolbar" aria-label="Editor actions">
+        <button id="btn-example1" class="tb-btn" title="Load Example 1 — Simple Arithmetic">
+          <span class="tb-icon">📄</span> Ex 1
+        </button>
+        <button id="btn-example2" class="tb-btn" title="Load Example 2 — If-Else &amp; While">
+          <span class="tb-icon">📄</span> Ex 2
+        </button>
+        <button id="btn-example3" class="tb-btn" title="Load Example 3 — Semantic Error">
+          <span class="tb-icon">⚠️</span> Ex 3
+        </button>
+        <button id="btn-clear" class="tb-btn tb-danger" title="Clear editor">
+          <span class="tb-icon">🗑</span> Clear
+        </button>
+      </div>
+    </div>
+
+    <!-- Line numbers + Editor side by side -->
+    <div class="editor-wrap">
+      <div class="line-numbers" id="line-numbers" aria-hidden="true">1</div>
+      <textarea
+        id="code-editor"
+        class="code-editor"
+        spellcheck="false"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        aria-label="Source code input"
+        aria-describedby="editor-hint"
+        placeholder="// Type your code here…&#10;// Or press Ex 1 / Ex 2 / Ex 3 above to load a sample"
+      ></textarea>
+    </div>
+
+    <p id="editor-hint" class="sr-only">Press Ctrl+Enter to compile. Tab key inserts 4 spaces.</p>
+
+    <!-- Compiler phase pipeline visualiser -->
+    <div class="pipeline" aria-label="Compilation pipeline — click any step to jump to that output tab">
+      <div class="pipe-step" data-phase="lex" title="Click → open Lexer output">
+        <div class="pipe-icon">🔡</div>
+        <div class="pipe-name">Lexer</div>
+      </div>
+      <div class="pipe-arrow" aria-hidden="true">›</div>
+      <div class="pipe-step" data-phase="parse" title="Click → open Lexer output (parser)">
+        <div class="pipe-icon">🌳</div>
+        <div class="pipe-name">Parser</div>
+      </div>
+      <div class="pipe-arrow" aria-hidden="true">›</div>
+      <div class="pipe-step" data-phase="sem" title="Click → open Semantic output">
+        <div class="pipe-icon">🔎</div>
+        <div class="pipe-name">Semantic</div>
+      </div>
+      <div class="pipe-arrow" aria-hidden="true">›</div>
+      <div class="pipe-step" data-phase="ir" title="Click → open IR / TAC output">
+        <div class="pipe-icon">📝</div>
+        <div class="pipe-name">IR / TAC</div>
+      </div>
+      <div class="pipe-arrow" aria-hidden="true">›</div>
+      <div class="pipe-step" data-phase="opt" title="Click → open Optimized output">
+        <div class="pipe-icon">⚡</div>
+        <div class="pipe-name">Optimizer</div>
+      </div>
+    </div>
+
+    <!-- Compile button -->
+    <button id="btn-compile" class="compile-btn" aria-label="Compile source code">
+      <span class="compile-btn-bg" aria-hidden="true"></span>
+      <span id="btn-content" class="compile-btn-content">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="5 3 19 12 5 21 5 3"/>
+        </svg>
+        <span id="btn-label">Compile</span>
+      </span>
+      <span id="btn-spinner" class="spinner hidden" aria-label="Compiling…"></span>
+    </button>
+
+    <!-- Status message -->
+    <div id="status-bar" class="status-bar hidden" role="alert" aria-live="assertive"></div>
+
+  </section>
+
+  <!-- ─── RIGHT: Output Panel ──────────────────────────── -->
+  <section class="pane pane-output" aria-label="Compiler output">
+
+    <div class="pane-header">
+      <div class="pane-title">
+        <span class="traffic-dot red"   aria-hidden="true"></span>
+        <span class="traffic-dot amber" aria-hidden="true"></span>
+        <span class="traffic-dot blue" aria-hidden="true"></span>
+        <span class="pane-label">Compiler Output</span>
+      </div>
+      <div class="output-meta" id="output-meta" aria-live="polite"></div>
+    </div>
+
+    <!-- Phase tabs -->
+    <div class="tabs" role="tablist" aria-label="Output phases">
+      <button class="tab active" id="tab-btn-lexer"    data-tab="panel-lexer"    role="tab" aria-selected="true"  aria-controls="panel-lexer">
+        <span class="tab-icon">🔡</span> Lexer
+        <span class="tab-badge" id="badge-lexer" hidden>0</span>
+      </button>
+      <button class="tab" id="tab-btn-symtable" data-tab="panel-symtable" role="tab" aria-selected="false" aria-controls="panel-symtable">
+        <span class="tab-icon">📋</span> Symbol Table
+      </button>
+      <button class="tab" id="tab-btn-semantic"  data-tab="panel-semantic"  role="tab" aria-selected="false" aria-controls="panel-semantic">
+        <span class="tab-icon">🔎</span> Semantic
+        <span class="tab-badge err" id="badge-semantic" hidden>!</span>
+      </button>
+      <button class="tab" id="tab-btn-tac"       data-tab="panel-tac"       role="tab" aria-selected="false" aria-controls="panel-tac">
+        <span class="tab-icon">📝</span> IR / TAC
+        <span class="tab-badge" id="badge-tac" hidden>0</span>
+      </button>
+      <button class="tab" id="tab-btn-optimized" data-tab="panel-optimized" role="tab" aria-selected="false" aria-controls="panel-optimized">
+        <span class="tab-icon">⚡</span> Optimized
+      </button>
+    </div>
+
+    <!-- Tab panels -->
+    <div class="tab-panels">
+      <pre id="panel-lexer"    class="output-box active"  role="tabpanel" aria-labelledby="tab-btn-lexer"    tabindex="0">[ Compile something to see lexer tokens here ]</pre>
+      <pre id="panel-symtable" class="output-box"         role="tabpanel" aria-labelledby="tab-btn-symtable" tabindex="0"></pre>
+      <pre id="panel-semantic" class="output-box"         role="tabpanel" aria-labelledby="tab-btn-semantic"  tabindex="0"></pre>
+      <pre id="panel-tac"      class="output-box"         role="tabpanel" aria-labelledby="tab-btn-tac"      tabindex="0"></pre>
+      <pre id="panel-optimized"class="output-box"         role="tabpanel" aria-labelledby="tab-btn-optimized"tabindex="0"></pre>
+    </div>
+
+  </section>
+
+</main>
+
+<!-- ── Footer ─────────────────────────────────────────────── -->
+<footer class="footer" role="contentinfo">
+  <div class="footer-inner">
+    <span class="footer-logo">⚙ Mini Compiler</span>
+    <span class="footer-sep" aria-hidden="true">·</span>
+    <span>Built with <strong>Flex</strong>, <strong>Bison</strong> &amp; <strong>C</strong></span>
+    <span class="footer-sep" aria-hidden="true">·</span>
+    <span>Flask Web Interface</span>
+    <span class="footer-sep" aria-hidden="true">·</span>
+    <span>WSL / Ubuntu</span>
+  </div>
+</footer>
+
+<script src="/static/script.js"></script>
+</body>
+</html>

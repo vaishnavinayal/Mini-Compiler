@@ -1,0 +1,18 @@
+# Compiled executable and generated build files
+/compiler
+/build/
+
+# Python virtual environment and cache
+web/venv/
+__pycache__/
+*.py[cod]
+
+# Local environment and databases
+.env
+*.db
+
+# Editor settings
+.vscode/
+
+# Logs
+*.log

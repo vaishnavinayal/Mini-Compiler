@@ -1,0 +1,12 @@
+// Test 1: Simple Arithmetic & Variable Declarations
+// Expected: tokens, symbol table with x/y/z, TAC with arithmetic ops,
+//           constant folding should collapse 3+4 → 7
+
+int x = 10;
+float y = 3.14;
+int z = 3 + 4;
+x = x + 2;
+y = y * 2;
+print(x);
+print(y);
+print(z);
